@@ -8,8 +8,7 @@ public class cshPlayerController : MonoBehaviour
     Animator animator; // 애니메이터 받아오기
     float isrunning; // 달리기 함수
 
-    [SerializeField]
-    cshUIManager uiManager; // ui매니저 받아오기
+    public cshUIManager uiManager; // ui매니저 받아오기
     
     public float HP; // 체력
     public float maxHP = 10;
@@ -17,6 +16,23 @@ public class cshPlayerController : MonoBehaviour
     [SerializeField]
     float currentTime; 
     public float skillCooltime = 10f; //쿨타임 함수
+    // 무적 스킬 사용 여부
+    bool isInvincibleSkill = false;
+    // 무적 여부
+    bool isInvincible = false;
+    // 무적 지속 시간
+    public float invincibleDuration;
+    // 총알 속도 감소 스킬 사용 여부
+    bool isBulletSlowSkill = false;
+    // 총알 속도 감소 스킬 사용 중 여부
+    public bool bulletSlow = false;
+    // 총알 속도 감소 지속 시간
+    public float bulletSlowDuration;
+    // 총알 속도 감소 배율
+    public float bulletSlowFactor;
+    // 총알 삭제 스킬 사용 여부
+    bool isBulletDestroySkill = false;
+    
     
     // Start is called before the first frame update
     void Start()
@@ -63,9 +79,22 @@ public class cshPlayerController : MonoBehaviour
         {
             isrunning = 1.0f;
         }
-        if (Input.GetKeyDown(KeyCode.Space) && currentTime > skillCooltime)
+        if (Input.GetKeyDown(KeyCode.Alpha1) && !isInvincibleSkill)
         {
-            currentTime = 0;
+            // 무적
+            isInvincibleSkill = true;
+            StartCoroutine(InvincibilityCoroutine());
+        }
+        if (Input.GetKeyDown(KeyCode.Alpha2) && !isBulletSlowSkill)
+        {
+            // 총알 속도 감소
+            isBulletSlowSkill = true;
+            StartCoroutine(BulletSlowCoroutine());
+        }
+        if (Input.GetKeyDown(KeyCode.Alpha3) && !isBulletDestroySkill)
+        {
+            // 총알 삭제
+            isBulletDestroySkill = true;
             DestroyBullets();
         }
         movement.Normalize();
@@ -83,6 +112,8 @@ public class cshPlayerController : MonoBehaviour
 
 
     }
+
+    // 화면에 있는 모든 총알 삭제
     void DestroyBullets()
     {
         GameObject[] bullets;
@@ -97,11 +128,14 @@ public class cshPlayerController : MonoBehaviour
             Destroy(bullet);
     }
 
-    private void OnCollisionEnter(Collision collision)
+    private void OnTriggerEnter(Collider other)
     {
-        if(collision.gameObject.tag == "Bullet")
+        if (other.CompareTag("Bullet"))
         {
-            Destroy(collision.gameObject);
+            Destroy(other.gameObject);
+            // 무적시 대미지 무시
+            if (isInvincible) return;
+
             HP--;
 
             if (HP <= 0)
@@ -110,12 +144,33 @@ public class cshPlayerController : MonoBehaviour
                 uiManager.ShowGameOverUI();
             }
         }
-        if(collision.gameObject.tag == "Heal")
+
+        if (other.CompareTag("Heal"))
         {
-            Destroy(collision.gameObject);
+            Destroy(other.gameObject);
+            uiManager.AddScore("heal");
             HP += 3;
-            if (HP >= maxHP) HP = maxHP;
+
+            if (HP > maxHP)
+                HP = maxHP;
         }
     }
-    
+
+    // 무적 지속 시간 동안 대미지 무시
+    private IEnumerator InvincibilityCoroutine()
+    {
+
+        isInvincible = true;
+        
+        yield return new WaitForSeconds(invincibleDuration);
+        isInvincible = false;
+    }
+
+    // 총알 속도 감소 지속 시간 동안 전역 속도 배율 변경
+    private IEnumerator BulletSlowCoroutine()
+    {
+        bulletSlow = true;
+        yield return new WaitForSeconds(bulletSlowDuration);
+        bulletSlow = false;
+    }
 }
