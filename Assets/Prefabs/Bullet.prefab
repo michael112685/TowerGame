@@ -160,7 +160,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -178,6 +178,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 157d6dad4e7fd7b43a176690575e4f4b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  homingDuration: 0
+  speed: 0
+  rotateSpeed: 0
 --- !u!1 &5837193609121128053
 GameObject:
   m_ObjectHideFlags: 0

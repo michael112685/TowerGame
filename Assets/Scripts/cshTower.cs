@@ -15,8 +15,19 @@ public class cshTower : MonoBehaviour
     float Cooltime = 3.0f;
 
     [SerializeField]
-    float fireSpeed = 300.0f;
+    float fireSpeed;
+    [SerializeField]
+    float fastFireSpeed;
+    [SerializeField]
+    float homingFireSpeed = 5.0f;
+    [SerializeField]
+    float homingDuration = 0.5f;
+    [SerializeField]
+    float homingRotateSpeed = 720.0f;
     float currentTime =0.0f;
+    [SerializeField]
+    float bulletDestroyTime = 5.0f;
+    cshPlayerController playerController;
 
 
     // ÃÑ¾Ë ÃÖ´ë ÇÑµµ °¹¼ö ¼±¾ð
@@ -40,6 +51,7 @@ public class cshTower : MonoBehaviour
         // ÇöÀçÃÑ¾Ë ÃæÀü
         CurrentBulletCount = MaxBulletCount;
         Cooltime = Random.Range(2,8);
+        playerController = Player.GetComponent<cshPlayerController>();
     }
 
     // Update is called once per frame
@@ -51,20 +63,46 @@ public class cshTower : MonoBehaviour
         {
             currentTime = 0.0f;
             Cooltime = Random.Range(2, 8);
-            int randdice = Random.Range(1, 11);
+            // 0~99 ¹üÀ§ (100%)
+            int rand = Random.Range(0, 100);
             GameObject prefab = null;
-            if (randdice != 1)
+            // ºÐÆ÷ (¿øÇÏ´Â´ë·Î ¹Ù²ãµµ µÊ)
+            // 0~9   : 10%  -> È¸º¹Åº
+            // 10~29 : 20%  -> ÃßÀûÅº
+            // 30~39 : 10%  -> ºü¸¥ Åº
+            // 40~99 : 60%  -> ÀÏ¹Ý Åº
+            if (rand < 10)
             {
+                // 10% È¸º¹Åº
+                prefab = InstantiatemyPrefab(healSphere);
+                cshBullet healBullet = prefab.GetComponent<cshBullet>();
+                healBullet.Init(Player, fireSpeed, 0, 0, false, bulletDestroyTime);
+            }
+            else if (rand < 30)
+            {
+                // 20% ÃßÀûÅº
                 prefab = InstantiatemyPrefab(bullet);
-                fireSpeed = 200.0f;
+
+                cshBullet homing = prefab.GetComponent<cshBullet>();
+                homing.Init(Player, homingFireSpeed, homingDuration, homingRotateSpeed, true, bulletDestroyTime);
+                playerController.uiManager.AddScore("bulletFire");
+            }
+            else if (rand < 40)
+            {
+                // 10% ºü¸¥ Åº
+                prefab = InstantiatemyPrefab(bullet);
+                cshBullet fastBullet = prefab.GetComponent<cshBullet>();
+                fastBullet.Init(Player, fastFireSpeed, 0, 0, false, bulletDestroyTime);
+                playerController.uiManager.AddScore("bulletFire");
             }
             else
             {
-                prefab = InstantiatemyPrefab(healSphere);
-                fireSpeed = 100.0f;
+                // ³ª¸ÓÁö 60% ÀÏ¹Ý Åº
+                prefab = InstantiatemyPrefab(bullet);
+                cshBullet normalBullet = prefab.GetComponent<cshBullet>();
+                normalBullet.Init(Player, fireSpeed, 0, 0, false, bulletDestroyTime);
+                playerController.uiManager.AddScore("bulletFire");
             }
-            prefab.GetComponent<Rigidbody>().AddForce(transform.forward * fireSpeed);
-            Destroy(prefab, 5.0f);
         }
 
         transform.LookAt(Player.transform);

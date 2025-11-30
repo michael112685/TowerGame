@@ -15,13 +15,21 @@ public class cshUIManager : MonoBehaviour
 
     [SerializeField]
     Button restartButton;
-    
+    [SerializeField]
+    float playTime;
     public GameObject Player;
 
     public TextMeshProUGUI hptext;
     public TextMeshProUGUI PlayTimetxt;
+    public TextMeshProUGUI ScoreText;
     public Image hpImage;
-
+    float score;
+    [SerializeField]
+    float bulletDestroyScore = 80f;
+    [SerializeField]
+    float healScore = 20f;
+    [SerializeField]
+    float bulletFireScore = 30f;
     float gameTime;
     // Start is called before the first frame update
     void Start()
@@ -42,7 +50,7 @@ public class cshUIManager : MonoBehaviour
         PlayTimetxt.text = $"Time : {gameTime.ToString("F2")}";
         //hptext.text = "HP : " + Player.GetComponent<cshPlayerController>().HP;
         hpImage.fillAmount = Player.GetComponent<cshPlayerController>().HP / Player.GetComponent<cshPlayerController>().maxHP;
-        if(gameTime >= 20f)
+        if(gameTime >= playTime)
         {
             ShowVictoryUI();
         }
@@ -69,5 +77,21 @@ public class cshUIManager : MonoBehaviour
     private void OnDestroy()
     {
         restartButton.onClick.RemoveListener(RestartGame);
+    }
+    public void AddScore(string s)
+    {
+        switch(s)
+        {
+            case "heal":
+                score += healScore;
+                break;
+            case "bulletDestroy":
+                score += bulletDestroyScore;
+                break;
+            case "bulletFire":
+                score += bulletFireScore;
+                break;
+        }
+        ScoreText.text = "Score : " + score;
     }
 }
